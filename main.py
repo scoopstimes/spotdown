@@ -9,6 +9,9 @@ from dotenv import load_dotenv
 import io
 from typing import Optional
 import logging
+import subprocess
+import json
+from pathlib import Path
 
 # Setup logging
 logging.basicConfig(level=logging.INFO)
@@ -137,7 +140,8 @@ async def get_track_info(track_id: str):
 @app.get("/api/download")
 async def download_track(url: str = Query(...)):
     """
-    Download track from Spotify URL
+    Get download options for track
+    Supports multiple sources: preview, YouTube search, Spotify links
     
     Example: /api/download?url=https://open.spotify.com/track/11dFghVXANMlKmJXsNCQvb
     """
@@ -155,46 +159,55 @@ async def download_track(url: str = Query(...)):
         track = sp.track(track_id)
         track_name = track['name']
         artist_name = track['artists'][0]['name'] if track['artists'] else "Unknown"
-        search_query = f"{track_name} {artist_name}"
+        preview_url = track['preview_url']
         
-        # Download audio using yt-dlp
-        ydl_opts = {
-            'format': 'bestaudio/best',
-            'postprocessors': [{
-                'key': 'FFmpegExtractAudio',
-                'preferredcodec': 'mp3',
-                'preferredquality': '192',
-            }],
-            'quiet': True,
-            'no_warnings': True,
-            'default_search': 'ytsearch',
-            'socket_timeout': 30
+        download_options = {
+            "success": True,
+            "track": {
+                "id": track['id'],
+                "name": track_name,
+                "artist": artist_name,
+                "album": track['album']['name'],
+                "image": track['album']['images'][0]['url'] if track['album']['images'] else None,
+                "duration_ms": track['duration_ms'],
+                "spotify_url": track['external_urls']['spotify']
+            },
+            "download_options": {
+                "preview": {
+                    "available": bool(preview_url),
+                    "url": preview_url,
+                    "duration": "30 seconds",
+                    "quality": "128 kbps",
+                    "format": "MP3",
+                    "note": "Official Spotify preview"
+                },
+                "external_sources": [
+                    {
+                        "service": "YouTube Music",
+                        "url": f"https://music.youtube.com/search?q={track_name} {artist_name}",
+                        "note": "Search for official music"
+                    },
+                    {
+                        "service": "Spotify Web Player",
+                        "url": track['external_urls']['spotify'],
+                        "note": "Play directly on Spotify"
+                    },
+                    {
+                        "service": "Apple Music",
+                        "url": f"https://music.apple.com/search?term={track_name} {artist_name}",
+                        "note": "Search on Apple Music"
+                    },
+                    {
+                        "service": "SoundCloud",
+                        "url": f"https://soundcloud.com/search?q={track_name} {artist_name}",
+                        "note": "Search on SoundCloud"
+                    }
+                ]
+            },
+            "recommendation": "For full track downloads, use Spotify Premium or official music services."
         }
         
-        try:
-            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-                info = ydl.extract_info(search_query, download=False)
-                if info:
-                    download_url = info['formats'][0]['url']
-                    
-                    return {
-                        "success": True,
-                        "track_name": track_name,
-                        "artist": artist_name,
-                        "download_url": download_url,
-                        "duration": track['duration_ms'],
-                        "image": track['album']['images'][0]['url'] if track['album']['images'] else None
-                    }
-        except Exception as e:
-            logger.error(f"Download error: {str(e)}")
-            # Fallback response
-            return {
-                "success": False,
-                "track_name": track_name,
-                "artist": artist_name,
-                "error": "Could not download track",
-                "message": "Please try using the preview_url from the track info endpoint"
-            }
+        return download_options
         
     except Exception as e:
         logger.error(f"Download error: {str(e)}")

@@ -591,21 +591,113 @@ ${JSON.stringify(data, null, 2).substring(0, 500)}...
                     const modalBody = `
                         <h2>${data.track_name}</h2>
                         <p><strong>Artist:</strong> ${data.artist}</p>
-                        <audio controls style="width: 100%; margin: 1rem 0;">
-                            <source src="${data.preview_url}" type="audio/mpeg">
-                            Your browser does not support the audio element.
-                        </audio>
-                        <p>
-                            <a href="${data.preview_url}" download style="color: #667eea; text-decoration: none;">
-                                📥 Download Preview (30 seconds)
+                        <div style="background: #f0f4ff; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                            <p style="color: #667eea; font-weight: 600; margin-bottom: 10px;">▶️ Preview (30 seconds)</p>
+                            <audio controls style="width: 100%; margin: 10px 0;">
+                                <source src="${data.preview_url}" type="audio/mpeg">
+                                Your browser does not support the audio element.
+                            </audio>
+                        </div>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 15px 0;">
+                            <a href="${data.preview_url}" download class="track-actions" style="
+                                display: block;
+                                background: linear-gradient(135deg, #667eea, #764ba2);
+                                color: white;
+                                padding: 12px;
+                                border-radius: 6px;
+                                text-decoration: none;
+                                text-align: center;
+                                font-weight: 600;
+                                transition: transform 0.2s;
+                            " onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+                                📥 Download Preview
                             </a>
-                        </p>
+                            <button onclick="showDownloadOptions('${trackId}')" style="
+                                background: #f3e5f5;
+                                color: #764ba2;
+                                padding: 12px;
+                                border: none;
+                                border-radius: 6px;
+                                font-weight: 600;
+                                cursor: pointer;
+                                transition: all 0.2s;
+                            " onmouseover="this.style.background='#e1bee7'" onmouseout="this.style.background='#f3e5f5'">
+                                🎵 Full Track
+                            </button>
+                        </div>
+                        
+                        <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 12px; border-radius: 4px; margin-top: 15px; color: #856404; font-size: 0.9rem;">
+                            <p><strong>💡 Tips:</strong></p>
+                            <p>• Preview = 30 second sample (recommended)</p>
+                            <p>• Full Track = requires additional setup</p>
+                            <p>• Best way: Listen on Spotify directly</p>
+                        </div>
                     `;
 
                     document.getElementById('modalBody').innerHTML = modalBody;
                     document.getElementById('trackModal').classList.add('active');
                 } else {
                     showError('Preview not available for this track');
+                }
+            } catch (error) {
+                showError(`Error: ${error.message}`);
+            }
+        }
+
+        async function showDownloadOptions(trackId) {
+            try {
+                const response = await fetch(`${getApiUrl()}/api/track/${trackId}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    const spotifyUrl = `https://open.spotify.com/track/${trackId}`;
+                    const modalBody = `
+                        <h2>🎵 Download Options</h2>
+                        <p><strong>${data.name}</strong> - ${data.artist}</p>
+                        
+                        <div style="background: #d4edda; border-left: 4px solid #28a745; padding: 15px; border-radius: 8px; margin: 15px 0; color: #155724;">
+                            <h4 style="margin-bottom: 10px;">✅ Recommended: Stream on Spotify</h4>
+                            <p style="margin-bottom: 10px;">Best audio quality, high-quality albums, official music</p>
+                            <a href="${spotifyUrl}" target="_blank" style="
+                                display: inline-block;
+                                background: #28a745;
+                                color: white;
+                                padding: 10px 20px;
+                                border-radius: 6px;
+                                text-decoration: none;
+                                font-weight: 600;
+                            ">🎵 Open in Spotify</a>
+                        </div>
+
+                        <div style="background: #d1ecf1; border-left: 4px solid #17a2b8; padding: 15px; border-radius: 8px; margin: 15px 0; color: #0c5460;">
+                            <h4 style="margin-bottom: 10px;">📥 Download Options</h4>
+                            <p><strong>Option 1: Preview (30 sec)</strong></p>
+                            <p style="margin: 10px 0; font-size: 0.9rem;">✓ Works instantly | ✗ Only 30 seconds</p>
+                            
+                            <p style="margin-top: 15px;"><strong>Option 2: Full Track (Advanced)</strong></p>
+                            <p style="margin: 10px 0; font-size: 0.9rem;">
+                                Requires: Python, yt-dlp, FFmpeg
+                                <br/>Setup guide: See <a href="#" style="color: #0c5460; text-decoration: underline;">ADVANCED_FEATURES.md</a>
+                            </p>
+                            
+                            <p style="margin-top: 15px;"><strong>Option 3: Music Services</strong></p>
+                            <p style="margin: 10px 0; font-size: 0.9rem;">
+                                YouTube Music, Amazon Music, Apple Music, etc
+                            </p>
+                        </div>
+
+                        <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; border-radius: 8px; margin: 15px 0; color: #856404;">
+                            <h4 style="margin-bottom: 10px;">⚖️ Legal Notice</h4>
+                            <p style="font-size: 0.9rem;">
+                                Always respect copyright laws and artist rights. 
+                                Use official music streaming services for best experience.
+                            </p>
+                        </div>
+                    `;
+
+                    document.getElementById('modalBody').innerHTML = modalBody;
+                    document.getElementById('trackModal').classList.add('active');
                 }
             } catch (error) {
                 showError(`Error: ${error.message}`);
