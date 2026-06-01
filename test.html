@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spotify Downloader API - Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: inherit;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 30px;
+        }
+        
+        button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .button-group button:first-child {
+            grid-column: 1;
+        }
+        
+        .button-group button:last-child {
+            grid-column: 2;
+        }
+        
+        .results {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #eee;
+            display: none;
+        }
+        
+        .results.active {
+            display: block;
+        }
+        
+        .result-title {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        
+        .track-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .track-item:hover {
+            background: #e9ecef;
+        }
+        
+        .track-item img {
+            width: 80px;
+            height: 80px;
+            border-radius: 5px;
+            margin-right: 15px;
+            float: left;
+        }
+        
+        .track-info h3 {
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 15px;
+        }
+        
+        .track-info p {
+            color: #666;
+            font-size: 13px;
+            margin: 3px 0;
+        }
+        
+        .track-id {
+            color: #999;
+            font-size: 12px;
+            font-family: monospace;
+            word-break: break-all;
+        }
+        
+        .response-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            overflow-x: auto;
+        }
+        
+        .response-box pre {
+            color: #333;
+            font-size: 12px;
+            font-family: 'Courier New', monospace;
+            margin: 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .loading.active {
+            display: block;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .error.active {
+            display: block;
+        }
+        
+        .endpoint-info {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: #004085;
+            border-left: 4px solid #0066cc;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .tab-btn {
+            padding: 10px 15px;
+            background: none;
+            color: #666;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+        
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎵 Spotify Downloader API</h1>
+        <p class="subtitle">Test the API endpoints</p>
+        
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('search')">Search</button>
+            <button class="tab-btn" onclick="switchTab('track')">Track Info</button>
+            <button class="tab-btn" onclick="switchTab('preview')">Preview</button>
+        </div>
+        
+        <!-- Search Tab -->
+        <div id="search" class="tab-content active">
+            <div class="endpoint-info">
+                <strong>Search Tracks:</strong> GET /api/search?q=query
+            </div>
+            <div class="form-group">
+                <label for="searchQuery">Search Query</label>
+                <input type="text" id="searchQuery" placeholder="e.g., Blinding Lights, The Weeknd" value="Blinding Lights">
+            </div>
+            <div class="button-group">
+                <button onclick="search()">Search</button>
+                <button onclick="clearResults()">Clear</button>
+            </div>
+        </div>
+        
+        <!-- Track Info Tab -->
+        <div id="track" class="tab-content">
+            <div class="endpoint-info">
+                <strong>Get Track Info:</strong> GET /api/track/{track_id}
+            </div>
+            <div class="form-group">
+                <label for="trackId">Track ID</label>
+                <input type="text" id="trackId" placeholder="e.g., 11dFghVXANMlKmJXsNCQvb" value="11dFghVXANMlKmJXsNCQvb">
+            </div>
+            <div class="button-group">
+                <button onclick="getTrackInfo()">Get Info</button>
+                <button onclick="clearResults()">Clear</button>
+            </div>
+        </div>
+        
+        <!-- Preview Tab -->
+        <div id="preview" class="tab-content">
+            <div class="endpoint-info">
+                <strong>Get Preview URL:</strong> GET /api/preview/{track_id}
+            </div>
+            <div class="form-group">
+                <label for="previewTrackId">Track ID</label>
+                <input type="text" id="previewTrackId" placeholder="e.g., 11dFghVXANMlKmJXsNCQvb" value="11dFghVXANMlKmJXsNCQvb">
+            </div>
+            <div class="button-group">
+                <button onclick="getPreview()">Get Preview</button>
+                <button onclick="clearResults()">Clear</button>
+            </div>
+        </div>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Loading...</p>
+        </div>
+        
+        <div class="error" id="error">
+            <strong>Error!</strong>
+            <p id="errorMessage"></p>
+        </div>
+        
+        <div class="results" id="results">
+            <div class="result-title" id="resultsTitle">Results</div>
+            <div id="resultsContent"></div>
+        </div>
+    </div>
+    
+    <script>
+        const API_URL = window.location.origin;
+        
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        function showLoading() {
+            document.getElementById('loading').classList.add('active');
+            document.getElementById('error').classList.remove('active');
+            document.getElementById('results').classList.remove('active');
+        }
+        
+        function hideLoading() {
+            document.getElementById('loading').classList.remove('active');
+        }
+        
+        function showError(message) {
+            document.getElementById('errorMessage').textContent = message;
+            document.getElementById('error').classList.add('active');
+            hideLoading();
+        }
+        
+        function showResults(content, title = 'Results') {
+            document.getElementById('resultsTitle').textContent = title;
+            document.getElementById('resultsContent').innerHTML = content;
+            document.getElementById('results').classList.add('active');
+            hideLoading();
+        }
+        
+        function clearResults() {
+            document.getElementById('results').classList.remove('active');
+            document.getElementById('error').classList.remove('active');
+        }
+        
+        async function search() {
+            const query = document.getElementById('searchQuery').value.trim();
+            if (!query) {
+                showError('Please enter a search query');
+                return;
+            }
+            
+            showLoading();
+            
+            try {
+                const response = await fetch(`${API_URL}/api/search?q=${encodeURIComponent(query)}`);
+                const data = await response.json();
+                
+                if (data.success && data.results.length > 0) {
+                    let html = '';
+                    data.results.forEach(track => {
+                        const image = track.image || 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"%3E%3Crect fill="%23ddd" width="100" height="100"/%3E%3C/svg%3E';
+                        html += `
+                            <div class="track-item" onclick="copyToClipboard('${track.id}')">
+                                <img src="${image}" alt="${track.name}">
+                                <div class="track-info">
+                                    <h3>${track.name}</h3>
+                                    <p><strong>Artist:</strong> ${track.artist}</p>
+                                    <p><strong>Album:</strong> ${track.album}</p>
+                                    <p class="track-id"><strong>ID:</strong> ${track.id}</p>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    showResults(html, `Search Results (${data.results.length})`);
+                } else {
+                    showError('No results found');
+                }
+            } catch (error) {
+                showError(`Error: ${error.message}`);
+            }
+        }
+        
+        async function getTrackInfo() {
+            const trackId = document.getElementById('trackId').value.trim();
+            if (!trackId) {
+                showError('Please enter a track ID');
+                return;
+            }
+            
+            showLoading();
+            
+            try {
+                const response = await fetch(`${API_URL}/api/track/${trackId}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const image = data.image || 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"%3E%3Crect fill="%23ddd" width="100" height="100"/%3E%3C/svg%3E';
+                    const duration = Math.floor(data.duration_ms / 1000);
+                    const minutes = Math.floor(duration / 60);
+                    const seconds = duration % 60;
+                    
+                    const html = `
+                        <div style="text-align: center;">
+                            <img src="${image}" alt="${data.name}" style="width: 200px; border-radius: 10px; margin-bottom: 20px;">
+                            <h2 style="color: #333; margin-bottom: 10px;">${data.name}</h2>
+                            <p style="color: #666; margin-bottom: 20px;"><strong>Artist:</strong> ${data.artist}</p>
+                            <div style="background: #f8f9fa; padding: 20px; border-radius: 5px; text-align: left;">
+                                <p><strong>Album:</strong> ${data.album}</p>
+                                <p><strong>Duration:</strong> ${minutes}:${seconds.toString().padStart(2, '0')}</p>
+                                <p><strong>ID:</strong> <code style="font-family: monospace;">${data.id}</code></p>
+                                <p><a href="${data.external_url}" target="_blank" style="color: #667eea;">Open in Spotify</a></p>
+                            </div>
+                        </div>
+                        <div class="response-box">
+                            <pre>${JSON.stringify(data, null, 2)}</pre>
+                        </div>
+                    `;
+                    showResults(html, 'Track Information');
+                } else {
+                    showError(data.error || 'Failed to get track info');
+                }
+            } catch (error) {
+                showError(`Error: ${error.message}`);
+            }
+        }
+        
+        async function getPreview() {
+            const trackId = document.getElementById('previewTrackId').value.trim();
+            if (!trackId) {
+                showError('Please enter a track ID');
+                return;
+            }
+            
+            showLoading();
+            
+            try {
+                const response = await fetch(`${API_URL}/api/preview/${trackId}`);
+                const data = await response.json();
+                
+                if (data.success && data.preview_url) {
+                    const html = `
+                        <div style="text-align: center;">
+                            <h3 style="color: #333; margin-bottom: 10px;">${data.track_name}</h3>
+                            <p style="color: #666; margin-bottom: 20px;"><strong>Artist:</strong> ${data.artist}</p>
+                            <audio controls style="width: 100%; margin-bottom: 20px;">
+                                <source src="${data.preview_url}" type="audio/mpeg">
+                                Your browser does not support the audio element.
+                            </audio>
+                            <p><a href="${data.preview_url}" download style="color: #667eea; text-decoration: none;">Download Preview</a></p>
+                        </div>
+                    `;
+                    showResults(html, 'Track Preview');
+                } else {
+                    showError(data.error || 'Preview not available for this track');
+                }
+            } catch (error) {
+                showError(`Error: ${error.message}`);
+            }
+        }
+        
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Track ID copied to clipboard!');
+            });
+        }
+    </script>
+</body>
+</html>
