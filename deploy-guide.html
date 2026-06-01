@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎵 Spotify Downloader - Quick Deploy Guide</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 700px;
+            width: 100%;
+            padding: 40px;
+        }
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 2rem;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+        .status {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+        .status h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .status p {
+            color: #666;
+            margin: 5px 0;
+            font-size: 0.95rem;
+        }
+        .step {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #764ba2;
+        }
+        .step h4 {
+            color: #333;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .step-number {
+            background: #764ba2;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        .step p {
+            color: #555;
+            margin: 5px 0;
+            font-size: 0.9rem;
+        }
+        .code {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            font-size: 0.85rem;
+            overflow-x: auto;
+        }
+        .link-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            margin: 10px 5px 10px 0;
+            transition: transform 0.2s;
+        }
+        .link-button:hover {
+            transform: translateY(-2px);
+        }
+        .success {
+            background: #d4edda;
+            border-left-color: #28a745;
+            color: #155724;
+        }
+        .info {
+            background: #d1ecf1;
+            border-left-color: #17a2b8;
+            color: #0c5460;
+        }
+        .warning {
+            background: #fff3cd;
+            border-left-color: #ffc107;
+            color: #856404;
+        }
+        .credentials {
+            background: #fff9e6;
+            border: 2px solid #ffc107;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .credentials h4 {
+            color: #ff6b00;
+            margin-bottom: 10px;
+        }
+        .credentials ol {
+            margin-left: 20px;
+            color: #333;
+        }
+        .credentials li {
+            margin: 8px 0;
+        }
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            color: #999;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎵 Spotify Downloader API</h1>
+        <p class="subtitle">Ready to Deploy to Vercel</p>
+
+        <div class="status success">
+            <h3>✅ Project Status</h3>
+            <p>✓ Code ready dan sudah di GitHub</p>
+            <p>✓ Configuration valid</p>
+            <p>✓ Siap untuk deploy ke Vercel</p>
+        </div>
+
+        <h2 style="color: #333; margin: 30px 0 20px 0; font-size: 1.5rem;">📋 Deploy ke Vercel (5 Menit)</h2>
+
+        <div class="step">
+            <h4><span class="step-number">1</span> Login ke Vercel</h4>
+            <p>Buka: <a href="https://vercel.com" target="_blank" style="color: #667eea;">https://vercel.com</a></p>
+            <p>Click "Sign In" → "Continue with GitHub" → Authorize</p>
+        </div>
+
+        <div class="step">
+            <h4><span class="step-number">2</span> Import Repository</h4>
+            <p>Di Vercel Dashboard:</p>
+            <p>1. Click <strong>"New Project"</strong></p>
+            <p>2. Cari dan select <strong>"spotdown"</strong> repository</p>
+            <p>3. Click <strong>"Import"</strong></p>
+        </div>
+
+        <div class="step">
+            <h4><span class="step-number">3</span> Configure Project</h4>
+            <p>Vercel auto-detect as Python project (OK!)</p>
+            <p>Biarkan semua settings default, jangan diubah</p>
+        </div>
+
+        <div class="step warning">
+            <h4><span class="step-number">4</span> ⚠️ SET ENVIRONMENT VARIABLES (PENTING!)</h4>
+            <p><strong>Scroll ke bagian "Environment Variables"</strong></p>
+            
+            <div class="credentials">
+                <h4>📌 Butuh Spotify Credentials?</h4>
+                <ol>
+                    <li>Buka: <a href="https://developer.spotify.com/dashboard" target="_blank" style="color: #0066cc;">https://developer.spotify.com/dashboard</a></li>
+                    <li>Login dengan Spotify account (atau buat baru)</li>
+                    <li>Click "Create an App"</li>
+                    <li>Isi app name → Accept → Create</li>
+                    <li>Copy <strong>Client ID</strong></li>
+                    <li>Click "Show" untuk <strong>Client Secret</strong> → Copy</li>
+                </ol>
+            </div>
+
+            <p><strong>Tambahkan di Vercel:</strong></p>
+            <div class="code">Name: SPOTIFY_CLIENT_ID
+Value: [Client ID dari Spotify]
+            </div>
+            <p style="margin-top: 10px;">Click "Add"</p>
+            
+            <div class="code" style="margin-top: 15px;">Name: SPOTIFY_CLIENT_SECRET
+Value: [Client Secret dari Spotify]
+            </div>
+            <p style="margin-top: 10px;">Click "Add"</p>
+        </div>
+
+        <div class="step">
+            <h4><span class="step-number">5</span> Deploy! 🚀</h4>
+            <p>Click <strong>"Deploy"</strong> button</p>
+            <p>Tunggu 2-3 menit hingga selesai</p>
+            <p>Anda akan dapat URL seperti: <code style="background: #f5f5f5; padding: 2px 6px;">https://spotdown-xxx.vercel.app</code></p>
+        </div>
+
+        <div class="status info">
+            <h3>✅ Setelah Deploy Berhasil</h3>
+            <p>Buka browser:</p>
+            <p><code style="background: #fff; padding: 2px 6px;">https://spotdown-xxx.vercel.app/webapp.html</code></p>
+            <p>Atau test API health:</p>
+            <p><code style="background: #fff; padding: 2px 6px;">https://spotdown-xxx.vercel.app/health</code></p>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px;">
+            <a href="https://vercel.com/new" class="link-button" target="_blank">🚀 Go to Vercel</a>
+            <a href="https://github.com/scoopstimes/spotdown" class="link-button" target="_blank">📦 View on GitHub</a>
+        </div>
+
+        <div class="status warning">
+            <h3>⚠️ Tips</h3>
+            <p>• Jangan skip "Environment Variables" step!</p>
+            <p>• Copy Spotify credentials dengan tepat (no extra spaces)</p>
+            <p>• Deployment auto-trigger saat push ke GitHub</p>
+            <p>• Lihat "Deployments" tab untuk melihat progress</p>
+        </div>
+
+        <footer>
+            <p>🎵 Spotify Downloader API v1.0</p>
+            <p>Source: <a href="https://github.com/scoopstimes/spotdown" style="color: #667eea; text-decoration: none;">github.com/scoopstimes/spotdown</a></p>
+        </footer>
+    </div>
+</body>
+</html>
